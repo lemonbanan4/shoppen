@@ -60,7 +60,7 @@ const SOLKAST: Brand = {
   wordmark: "SOLKAST",
   tagline: "Premium Heavyweight Streetwear",
   description:
-    "Premium heavyweight streetwear engineered with high-density graphics and considered cuts. Printed on demand with zero overproduction.",
+    "Premium heavyweight streetwear engineered with high-density graphics and considered cuts. Limited capsule release · Ships in 3–5 business days.",
   domain: "solkast.com",
   email: "hello@solkast.com",
   lang: "en",

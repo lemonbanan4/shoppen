@@ -125,6 +125,17 @@ const nextConfig = {
         hostname: "raw.githubusercontent.com",
       },
       {
+        // Capsule 02 mockups are served from this app's own public/ folder.
+        protocol: "https",
+        hostname: "solkast.com",
+        pathname: "/mockups/**",
+      },
+      {
+        protocol: "https",
+        hostname: "www.solkast.com",
+        pathname: "/mockups/**",
+      },
+      {
         protocol: "https",
         hostname: "*.cloudfront.net",
       },

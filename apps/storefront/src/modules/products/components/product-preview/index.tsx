@@ -2,6 +2,7 @@ import { getProductPrice } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Thumbnail from "../thumbnail"
+import { isSoldOut } from "@lib/util/capsule"
 import PreviewPrice from "./price"
 import { isBundleEligible, getBundleDiscountAmount } from "@lib/util/bundle"
 
@@ -32,6 +33,7 @@ export default async function ProductPreview({
       )
     }
 
+    const soldOut = isSoldOut(product)
     let isBundle = false
     let bundleDiscount = null
     try {
@@ -58,6 +60,19 @@ export default async function ProductPreview({
               priority={priority}
               isFeatured={isFeatured}
             />
+            {soldOut && (
+              <>
+                <div className="absolute inset-0 bg-black/45 pointer-events-none" />
+                <div className="absolute top-2 right-2 z-10 pointer-events-none">
+                  <span
+                    data-testid="sold-out-badge"
+                    className="inline-flex items-center px-2 py-0.5 rounded bg-white text-black font-mono text-[9px] uppercase tracking-wider font-bold"
+                  >
+                    SOLD OUT
+                  </span>
+                </div>
+              </>
+            )}
             {isBundle && (
               <div className="absolute top-2 left-2 z-10 pointer-events-none">
                 <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/85 backdrop-blur-md border border-[#00d4ff]/40 text-[#00d4ff] font-mono text-[9px] uppercase tracking-wider font-semibold shadow-[0_0_12px_rgba(0,212,255,0.2)]">

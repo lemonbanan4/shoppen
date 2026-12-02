@@ -686,5 +686,21 @@
       "https://raw.githubusercontent.com/lemonbanan4/shoppen-merch-assets/main/mockups/pf-455754274-5.jpg"
     ],
     "store": "18510270"
+  },
+  "502312915": {
+    "name": "OVERCLOCK VINTAGE HOODIE",
+    "images": [
+      "https://solkast.com/mockups/capsule-02/overclock-vintage-hoodie-front.png",
+      "https://solkast.com/mockups/capsule-02/overclock-vintage-hoodie-back.png"
+    ],
+    "store": "18885402"
+  },
+  "OVERCLOCK HEAVYWEIGHT TEE": {
+    "name": "OVERCLOCK HEAVYWEIGHT TEE",
+    "images": [
+      "https://solkast.com/mockups/capsule-02/overclock-heavyweight-tee-front.png",
+      "https://solkast.com/mockups/capsule-02/overclock-heavyweight-tee-back.png"
+    ],
+    "store": "18885402"
   }
 }

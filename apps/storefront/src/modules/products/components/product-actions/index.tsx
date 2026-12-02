@@ -16,6 +16,7 @@ import MobileActions from "./mobile-actions"
 import { useRouter } from "next/navigation"
 import posthog from "posthog-js"
 import { useCopy } from "@lib/use-copy"
+import { isSoldOut } from "@lib/util/capsule"
 import { trackAddToCart, trackViewContent } from "@lib/meta-pixel"
 
 type ProductActionsProps = {
@@ -195,6 +196,7 @@ export default function ProductActions({
   // check if the selected variant is in stock and has a valid price
   const inStock = useMemo(() => {
     if (!selectedVariant) return false
+    if (isSoldOut(product)) return false
 
     // Variant must have a valid price
     const hasPrice =
@@ -223,7 +225,7 @@ export default function ProductActions({
 
     // Otherwise, we can't add to cart
     return false
-  }, [selectedVariant])
+  }, [selectedVariant, product])
 
   const actionsRef = useRef<HTMLDivElement>(null)
 
@@ -383,7 +385,7 @@ export default function ProductActions({
         <div className="pt-1 flex items-start gap-2 text-[11px] font-mono text-neutral-400">
           <span className="text-[#00d4ff] font-bold">◈</span>
           <span>
-            On-demand crafted with zero waste. Delivery in 1–2 weeks (NA) / 3–4 weeks (EU &amp; Int).
+            Limited capsule release · Ships in 3–5 business days
           </span>
         </div>
         <MobileActions

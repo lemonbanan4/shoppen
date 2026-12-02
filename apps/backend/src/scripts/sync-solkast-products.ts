@@ -4,6 +4,7 @@ import { MedusaContainer } from "@medusajs/framework";
 import {
   ContainerRegistrationKeys,
   ProductStatus,
+  loadEnv,
 } from "@medusajs/framework/utils";
 import {
   createApiKeysWorkflow,
@@ -29,6 +30,43 @@ import {
   fetchExchangeRates,
 } from "../lib/pricing";
 import { displayTitle, toHandle } from "../lib/product-naming";
+
+// Load the backend env file into process.env (idempotent; `medusa exec` may not have done it).
+loadEnv(process.env.NODE_ENV || "development", process.cwd());
+
+// ——— Capsule merchandising ———
+// Capsule 01 is every "AEON // ..." product in the store (found by name at run
+// time, so none of their Printful ids are hard-coded). Only the three below
+// stay purchasable; the rest are marked sold out. Capsule 02 is published and
+// sorted first on the storefront.
+const normName = (s: string) => s.replace(/\s+/g, " ").trim().toUpperCase();
+
+const CAPSULE_01_PREFIX = /^AEON\s*\/\/\s*/i;
+const CAPSULE_01_ACTIVE = new Set([
+  "AEON // HEAVYWEIGHT SWEATPANTS",
+  "AEON // HEAVYWEIGHT BEANIE",
+  "AEON // HEAVYWEIGHT CANVAS TOTE",
+]);
+
+// Exact retail prices (major units), applied verbatim: no FX conversion and no
+// .99 rounding. A missing id is resolved from the store listing by name.
+const CAPSULE_02: Record<string, { id?: string; prices: Record<string, number> }> = {
+  "OVERCLOCK VINTAGE HOODIE": {
+    id: "502312915",
+    prices: { usd: 129, eur: 119, sek: 1299 },
+  },
+  "OVERCLOCK HEAVYWEIGHT TEE": {
+    prices: { usd: 59, eur: 55, sek: 599 },
+  },
+};
+
+// Drafts staged by seed-solkast-drop.ts for the placeholder art. They have no
+// Printful product behind them, so they are removed before the sync.
+const PLACEHOLDER_HANDLES = [
+  "solkast-capsule-02-matrix-sigil-crest",
+  "solkast-capsule-02-matrix-runtime-schematic",
+  "solkast-capsule-02-matrix-solkast-chrome",
+];
 
 /**
  * Syncs the Solkast catalogue into its own sales channel.
@@ -339,6 +377,7 @@ const CURATED: Record<string, string> = {
   "456072021": "Illusion Systems Tee",
   "456072067": "Flux Tee",
   "456072069": "Eternal Sunshine Tee",
+  "502312915": "OVERCLOCK VINTAGE HOODIE",
 };
 
 /**
@@ -497,6 +536,50 @@ function sortSizes(sizes: string[]): string[] {
     .map((x) => x.s);
 }
 
+/**
+ * Adds to CURATED, by name, the products whose Printful ids are not written
+ * down: every "AEON // ..." product and the Overclock tee. Reads the store
+ * listing only; ambiguous or missing names are logged and skipped.
+ */
+async function resolveCapsuleProducts(
+  client: PrintfulClient,
+  logger: { info: (m: string) => void; warn: (m: string) => void }
+): Promise<void> {
+  const all: { id: number; name: string }[] = [];
+  for (let offset = 0; ; offset += 100) {
+    const { products, total } = await client.getProducts(offset, 100);
+    all.push(...products);
+    if (!products.length || offset + products.length >= total) break;
+  }
+
+  let aeon = 0;
+  for (const p of all) {
+    if (CAPSULE_01_PREFIX.test(p.name)) {
+      CURATED[String(p.id)] = p.name;
+      aeon++;
+    }
+  }
+  logger.info(`Capsule 01: ${aeon} "AEON //" product(s) found in the store.`);
+
+  for (const [name, spec] of Object.entries(CAPSULE_02)) {
+    const hits = all.filter((p) => normName(p.name) === name);
+    if (spec.id) {
+      if (!hits.some((p) => String(p.id) === spec.id)) {
+        logger.warn(`Capsule 02: ${name} (${spec.id}) is not in this Printful store.`);
+      }
+      continue;
+    }
+    if (hits.length !== 1) {
+      logger.warn(
+        `Capsule 02: expected exactly one "${name}" in the store, found ${hits.length}; skipping.`
+      );
+      continue;
+    }
+    CURATED[String(hits[0].id)] = name;
+    logger.info(`Capsule 02: ${name} resolved to Printful id ${hits[0].id}.`);
+  }
+}
+
 type ExistingProduct = {
   id: string;
   title: string;
@@ -566,6 +649,8 @@ async function reconcileVariants(
         title: d.title,
         sku: d.sku,
         prices: d.prices,
+        manage_inventory: d.manage_inventory,
+        allow_backorder: d.allow_backorder,
         metadata: d.metadata,
       });
     } else {
@@ -652,15 +737,52 @@ export default async function syncSolkastProducts({
   const query = container.resolve(ContainerRegistrationKeys.QUERY);
   const mockups = loadMockups(logger);
 
-  const token = process.env.PRINTFUL_SOLKAST_API_TOKEN;
-  const storeId = process.env.PRINTFUL_SOLKAST_STORE_ID;
+  const token =
+    process.env.PRINTFUL_SOLKAST_API_TOKEN || process.env.PRINTFUL_API_TOKEN;
+  const storeId =
+    process.env.PRINTFUL_SOLKAST_STORE_ID || process.env.PRINTFUL_STORE_ID;
   if (!token || !storeId) {
     logger.error(
-      "PRINTFUL_SOLKAST_API_TOKEN and PRINTFUL_SOLKAST_STORE_ID must both be set."
+      "Set PRINTFUL_SOLKAST_API_TOKEN/PRINTFUL_SOLKAST_STORE_ID (or PRINTFUL_API_TOKEN/PRINTFUL_STORE_ID)."
     );
     return;
   }
+  // The unprefixed PRINTFUL_* pair is also what sync-printful-products.ts uses
+  // for the Ångerköp store. If that is what we resolved, "retire what is not
+  // curated" below would target that store's products, so it is skipped.
+  const usingFallbackCreds =
+    !process.env.PRINTFUL_SOLKAST_API_TOKEN || !process.env.PRINTFUL_SOLKAST_STORE_ID;
+  if (usingFallbackCreds) {
+    logger.warn(
+      "Using fallback PRINTFUL_API_TOKEN/PRINTFUL_STORE_ID (no PRINTFUL_SOLKAST_* pair). Retiring of non-curated products is disabled for this run."
+    );
+  }
   const client = new PrintfulClient(token, storeId);
+
+  // ——— Remove placeholder drafts (no Printful product behind them) ———
+  // Narrow on purpose: exact handles, still draft, tagged as the drop's own,
+  // and carrying no printful_product_id.
+  const { data: placeholders } = await query.graph({
+    entity: "product",
+    fields: ["id", "handle", "status", "metadata"],
+    filters: { handle: PLACEHOLDER_HANDLES },
+  });
+  const placeholderIds = placeholders
+    .filter((p) => {
+      const meta = p.metadata as Record<string, unknown> | null;
+      return (
+        p.status === ProductStatus.DRAFT &&
+        meta?.drop === "capsule-02-matrix" &&
+        !meta?.printful_product_id
+      );
+    })
+    .map((p) => p.id as string);
+  if (placeholderIds.length) {
+    await deleteProductsWorkflow(container).run({ input: { ids: placeholderIds } });
+    logger.info(`Removed ${placeholderIds.length} placeholder draft(s).`);
+  }
+
+  await resolveCapsuleProducts(client, logger);
 
   // ——— Sales channel ———
   const { data: channels } = await query.graph({
@@ -885,6 +1007,11 @@ export default async function syncSolkastProducts({
     if (!variants.length) continue;
 
     const name = displayTitle(p.name);
+    const key = normName(p.name);
+    const capsule02 = CAPSULE_02[key];
+    const isAeon = CAPSULE_01_PREFIX.test(p.name);
+    const soldOut = isAeon && !CAPSULE_01_ACTIVE.has(key);
+    const capsule = capsule02 ? "02" : isAeon ? "01" : undefined;
     const sizes = sortSizes(
       [...new Set(variants.map((v) => v.size).filter(Boolean))] as string[]
     );
@@ -921,9 +1048,10 @@ export default async function syncSolkastProducts({
     // Read here rather than applied afterwards by apply-printful-mockups.ts.
     // This sync replaces its products on every run, so anything written after
     // it survives exactly until the next one.
+    const mockupEntry = mockups[String(p.id)] ?? mockups[key];
     const images = (
-      mockups[String(p.id)]?.images?.length
-        ? mockups[String(p.id)].images
+      mockupEntry?.images?.length
+        ? mockupEntry.images
         : [
             ...new Set(
               variants
@@ -937,6 +1065,11 @@ export default async function syncSolkastProducts({
           ]
     ).slice(0, MAX_IMAGES);
 
+    if (capsule02 && images.length < 2) {
+      logger.warn(
+        `  ! ${name} has ${images.length} image(s); front and back views come from the mockup manifest (mockups.json).`
+      );
+    }
     if (!images.length) {
       logger.warn(
         `  ! ${name} has no usable mockup — it will render as a blank tile.`
@@ -997,6 +1130,8 @@ export default async function syncSolkastProducts({
         printful_store_id: storeId,
         fulfillment: "printful",
         brand: "solkast",
+        // Read by the storefront: sort order and the SOLD OUT state.
+        ...(capsule ? { capsule, sold_out: soldOut } : {}),
       },
       variants: variants.map((v: PrintfulSyncVariant) => {
         const optValues: Record<string, string> = {};
@@ -1009,13 +1144,21 @@ export default async function syncSolkastProducts({
           title: v.name,
           sku: v.sku || undefined,
           options: optValues,
-          manage_inventory: false,
+          // Sold out = inventory managed, nothing stocked and no backorders, so
+          // Medusa itself refuses the add-to-cart, not just the storefront.
+          manage_inventory: soldOut,
+          allow_backorder: false,
           metadata: { printful_variant_id: v.id },
-          prices: convertToStorePrices(
-            parseFloat(v.retail_price),
-            ratesByCurrency.get(cur)!,
-            psychologicalRounding
-          ),
+          prices: capsule02
+            ? Object.entries(capsule02.prices).map(([currency_code, amount]) => ({
+                currency_code,
+                amount,
+              }))
+            : convertToStorePrices(
+                parseFloat(v.retail_price),
+                ratesByCurrency.get(cur)!,
+                psychologicalRounding
+              ),
         };
       }),
       sales_channels: [{ id: channel!.id }],
@@ -1090,12 +1233,14 @@ export default async function syncSolkastProducts({
   // Last, not first. Anything still wanted has already been updated in place
   // by this point, so the only products removed here are ones deliberately
   // dropped from CURATED or deleted upstream in Printful.
-  const stale = mine.filter(
-    (p) =>
-      !seenPrintfulIds.has(
-        String((p.metadata as Record<string, unknown> | null)?.printful_product_id)
-      )
-  );
+  const stale = usingFallbackCreds
+    ? []
+    : mine.filter(
+        (p) =>
+          !seenPrintfulIds.has(
+            String((p.metadata as Record<string, unknown> | null)?.printful_product_id)
+          )
+      );
   if (stale.length) {
     logger.info(
       `Retiring ${stale.length} product(s) no longer in the catalogue: ` +

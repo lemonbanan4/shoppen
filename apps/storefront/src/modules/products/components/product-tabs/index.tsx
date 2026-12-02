@@ -46,7 +46,7 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
       component: <ProductInfoTab product={product} />,
     },
     {
-      label: "SUSTAINABLE / ON-DEMAND",
+      label: "LIMITED RELEASE",
       component: <ManufacturingTab />,
     },
     ...(bundlePair
@@ -195,11 +195,11 @@ const ManufacturingTab = () => {
           <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00d4ff]" />
         </span>
         <span className="text-xs uppercase tracking-widest text-[#00d4ff] font-bold">
-          SUSTAINABLE / ON-DEMAND MANUFACTURING
+          LIMITED CAPSULE RELEASE
         </span>
       </div>
       <p className="leading-relaxed text-xs sm:text-sm font-sans text-[#EDEDED]/90">
-        To eliminate deadstock and fast-fashion waste, every {brandName} garment is precision-crafted on demand. Production requires 2–4 business days, followed by tracked courier delivery (US: 3–7 business days · UK: 3–7 business days · Canada: 5–10 business days · EU: 2–5 business days).
+        Limited capsule release · Ships in 3–5 business days, then tracked courier delivery (US: 3–7 business days · UK: 3–7 business days · Canada: 5–10 business days · EU: 2–5 business days).
       </p>
       <div className="p-3 rounded-lg border border-neutral-800 bg-neutral-900/60 text-xs">
         <span className="text-neutral-400 font-mono">
@@ -220,11 +220,11 @@ const ShippingInfoTab = () => {
           <div className="flex items-center gap-2">
             <span className="text-[#00d4ff] font-bold text-xs">◈</span>
             <span className="text-xs uppercase tracking-wider text-[#00d4ff] font-bold">
-              SUSTAINABLE ON-DEMAND LOGISTICS
+              LIMITED CAPSULE RELEASE
             </span>
           </div>
           <p className="text-[#EDEDED]/90 text-xs font-sans leading-relaxed">
-            Every {brandName} garment is individually crafted on demand to eliminate waste. Production requires 2–4 business days before tracked dispatch.
+            Limited capsule release · Ships in 3–5 business days, then tracked dispatch.
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px] font-mono text-neutral-300">
             <div className="bg-neutral-950/80 p-2 rounded border border-neutral-800">

@@ -7,7 +7,7 @@ export const metadata: Metadata = isSolkast
   ? {
       title: "About Solkast",
       description:
-        "Solkast is a premium heavyweight streetwear label. Minimalist cuts in organic cotton, printed to order.",
+        "Solkast is a premium heavyweight streetwear label. Minimalist cuts in organic cotton. Limited capsule release · Ships in 3–5 business days.",
     }
   : {
       title: "Om Ångerköp",

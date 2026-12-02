@@ -10,8 +10,8 @@ const uspsFor = (countryCode?: string) => [
     detail: SHIPPING_PROMISE[shippingRegionFor(countryCode)].uspDetail,
   },
   {
-    title: "PRINTED ON DEMAND",
-    detail: "Zero deadstock, zero overproduction.",
+    title: "LIMITED CAPSULE RELEASE",
+    detail: "Ships in 3–5 business days.",
   },
   {
     title: "EFFORTLESS 30-DAY RETURNS",

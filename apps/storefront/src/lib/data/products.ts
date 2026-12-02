@@ -160,7 +160,7 @@ export const listProductsWithSort = async ({
       ...queryParams,
       limit: 100,
       fields:
-        "*variants.calculated_price,*variants.options,*variants.title,*images",
+        "*variants.calculated_price,*variants.options,*variants.title,*images,+metadata",
     },
     countryCode,
   })

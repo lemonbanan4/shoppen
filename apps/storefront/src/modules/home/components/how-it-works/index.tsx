@@ -6,8 +6,8 @@ const STEPS = [
   },
   {
     n: "02",
-    title: "CRAFTED ON DEMAND",
-    body: "Precision printed and assembled to order. Zero deadstock, zero warehouse waste, zero overproduction.",
+    title: "LIMITED CAPSULE RELEASE",
+    body: "Limited capsule release · Ships in 3–5 business days.",
   },
   {
     n: "03",
@@ -23,7 +23,7 @@ export default function HowItWorks() {
         SYSTEM // PROCESS
       </p>
       <h2 className="text-2xl small:text-3xl font-mono font-bold tracking-tight text-white mb-10 small:mb-12 uppercase">
-        ENGINEERED ON DEMAND // ZERO COMPROMISE
+        ENGINEERED IN CAPSULES // ZERO COMPROMISE
       </h2>
       <ol className="grid grid-cols-1 small:grid-cols-3 gap-8 small:gap-10">
         {STEPS.map((step) => (

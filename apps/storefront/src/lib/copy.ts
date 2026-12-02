@@ -1,5 +1,7 @@
 import { isSolkast } from "./brand"
 
+export const LIMITED_RELEASE = "Limited capsule release · Ships in 3–5 business days"
+
 /**
  * UI chrome strings, in the language the visitor is actually shopping in.
  *
@@ -401,8 +403,7 @@ const EN: UiCopy = {
   // No blanket material claim: the range now spans organic cotton and
   // recycled polyester, and the all-over pieces could never have been cotton.
   footerBlurb: isSolkast
-    ? "Considered graphics, printed to order. " +
-      "No warehouse, no overproduction."
+    ? "Considered graphics. " + LIMITED_RELEASE + "."
     : "Swedish streetwear for people who already know how it ends. " +
       "Organic cotton, printed to order in the EU. Buy now, regret later.",
   footerShop: "Shop",
@@ -433,9 +434,7 @@ const EN: UiCopy = {
   attrType: "Type",
   attrDimensions: "Dimensions",
   shipFastTitle: "Ships from the EU",
-  shipFastBody:
-    "Printed to order and shipped within the EU. Expect 2–7 working days " +
-    "once printing is done.",
+  shipFastBody: LIMITED_RELEASE,
   shipExchangeTitle: "Simple exchanges",
   shipExchangeBody:
     "Is the fit not quite right? Get in touch and we'll exchange it.",
@@ -445,7 +444,7 @@ const EN: UiCopy = {
   selectSize: "Select size",
   selectOptions: "Select options",
   selectVariant: "Select variant",
-  outOfStock: "Out of stock",
+  outOfStock: "Sold out",
   addToCart: "Add to cart",
   selectOption: (o) => `Select ${o.toLowerCase()}`,
   priceFrom: "From ",
@@ -455,7 +454,7 @@ const EN: UiCopy = {
   checkoutTitle: "Checkout",
   cartEmptySee: "See new arrivals",
   cartEmptyBlurb:
-    "Nothing in here yet. Every piece is printed to order, so take your time — have a look at what\u2019s just landed.",
+    "Nothing in here yet. " + LIMITED_RELEASE + ". Have a look at what\u2019s just landed.",
   cartEmptyShop: "Shop all products",
   haveAccount: "Already have an account?",
   signIn: "Sign in",
@@ -636,32 +635,24 @@ export const FULFILMENT: Record<
   { printedIn: string; shipFastTitle: string; shipFastBody: string }
 > = {
   se: {
-    printedIn: "printed to order in the EU",
+    printedIn: "limited capsule release",
     shipFastTitle: "Ships from the EU",
-    shipFastBody:
-      "Printed to order and shipped within the EU. Expect 2–7 working days " +
-      "once printing is done.",
+    shipFastBody: LIMITED_RELEASE,
   },
   eu: {
-    printedIn: "printed to order in the EU",
+    printedIn: "limited capsule release",
     shipFastTitle: "Ships from the EU",
-    shipFastBody:
-      "Printed to order and shipped within the EU. Expect 2–7 working days " +
-      "once printing is done.",
+    shipFastBody: LIMITED_RELEASE,
   },
   us: {
-    printedIn: "printed to order in the US",
+    printedIn: "limited capsule release",
     shipFastTitle: "Ships from the US",
-    shipFastBody:
-      "Printed to order at our US facility and shipped domestically. Expect " +
-      "3–7 working days once printing is done.",
+    shipFastBody: LIMITED_RELEASE,
   },
   world: {
-    printedIn: "printed to order",
+    printedIn: "limited capsule release",
     shipFastTitle: "Ships worldwide",
-    shipFastBody:
-      "Printed to order at the facility closest to you, then shipped tracked. " +
-      "Expect 7–14 working days once printing is done.",
+    shipFastBody: LIMITED_RELEASE,
   },
 }
 

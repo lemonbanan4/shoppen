@@ -1,4 +1,5 @@
 import { HttpTypes } from "@medusajs/types"
+import { merchRank } from "@lib/util/capsule"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
 interface MinPricedProduct extends HttpTypes.StoreProduct {
@@ -45,6 +46,10 @@ export function sortProducts(
       )
     })
   }
+
+  // Capsule 02 first, sold-out last. Array#sort is stable, so the order chosen
+  // above is kept within each group.
+  sortedProducts.sort((a, b) => merchRank(a) - merchRank(b))
 
   return sortedProducts
 }
